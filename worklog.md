@@ -25,3 +25,5 @@ Keep the original controller behavior and document its limitations. Retain the f
 Consolidated six Python files, four recordings, one simulator scene, shared setup instructions, and a guide for each task.
 
 Verified source coverage, Python syntax, local documentation links, matching binary assets, ignored credential files, and four Git LFS video entries.
+
+Renamed portfolio files around their demos and replaced coursework numbers in the reader-facing guides.
