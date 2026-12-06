@@ -1,0 +1,10 @@
+coppeliasim-zmqremoteapi-client
+numpy<2
+opencv-python<4.12
+mediapipe<0.10.31
+SpeechRecognition[audio]
+gTTS
+pygame
+python-dotenv
+google-generativeai
+google-genai
