@@ -2,7 +2,9 @@
 
 Control a simulated Pioneer P3-DX differential-drive robot with webcam hand gestures, spoken commands, or overhead-camera navigation. The Python controllers use MediaPipe, OpenCV, Google speech recognition, and Google Gemini to translate those inputs into wheel commands through the CoppeliaSim ZeroMQ Remote API.
 
-**[Watch the red-target navigation demo](Navigation/red_target_navigation_demo.mp4)** ? [Open the CoppeliaSim scene](Navigation/overhead_navigation_scene.ttt)
+[![Pioneer P3-DX moving among red targets in the overhead CoppeliaSim view](Navigation/red_target_navigation_preview.gif)](Navigation/red_target_navigation_demo.mp4)
+
+[Full red-target navigation demo](Navigation/red_target_navigation_demo.mp4) ? [CoppeliaSim scene](Navigation/overhead_navigation_scene.ttt)
 
 ## Controllers and demos
 
@@ -12,6 +14,77 @@ Control a simulated Pioneer P3-DX differential-drive robot with webcam hand gest
 | Speech recognition | Responds to spoken movement commands through Google speech-to-text and keyword matching. | [Spoken command control](Voice/README.md) | [Voice control demo](Voice/spoken_command_demo.mp4) |
 | Gemini voice control | Interprets natural-language instructions as wheel speeds and responds with synthesized speech. | [Gemini voice control](Language/README.md) | [Gemini voice demo](Language/gemini_voice_demo.mp4) |
 | Vision-based navigation | Approaches a red target in an overhead camera view. Try either Gemini-directed motion or OpenCV detection with Gemini as a fallback. | [Red-target navigation](Navigation/README.md) | [Navigation demo](Navigation/red_target_navigation_demo.mp4) |
+
+### Webcam hand gestures
+
+MediaPipe tracks one hand in the mirrored webcam image. The controller smooths each finger state over five frames, then converts the finger count into a direction. The preview shows the landmarks, detected command, and robot in the maze.
+
+[![Webcam hand landmarks and the Pioneer P3-DX moving in the simulator](Gestures/hand_gesture_preview.gif)](Gestures/hand_gesture_demo.mp4)
+
+```mermaid
+flowchart LR
+    A["Webcam frame"] --> B["MediaPipe hand landmarks"]
+    B --> C["Count raised fingers over five frames"]
+    C --> D["Map count to movement"]
+    B -->|No hand detected| E["Stop"]
+    D --> F["Set wheel speeds in CoppeliaSim"]
+    E --> F
+```
+
+[Gesture mapping and setup](Gestures/README.md)
+
+### Spoken commands
+
+Google speech recognition transcribes short microphone clips. A keyword table maps phrases such as ?forward? and ?turn left? to fixed wheel speeds. The preview shows the terminal alongside the simulated robot. Open the MP4 to hear the commands.
+
+[![Speech-recognition terminal beside the robot moving in the maze](Voice/spoken_command_preview.gif)](Voice/spoken_command_demo.mp4)
+
+```mermaid
+flowchart LR
+    A["Microphone"] --> B["Google speech recognition"]
+    B --> C["Match a command keyword"]
+    C --> D["Select fixed wheel speeds"]
+    D --> E["Set wheel speeds in CoppeliaSim"]
+```
+
+[Supported commands and setup](Voice/README.md)
+
+### Gemini voice control
+
+Gemini interprets the transcript as left and right wheel speeds. A second request generates an acknowledgement, which gTTS turns into speech. The preview shows the console and simulator during movement. Open the MP4 for the dialogue and spoken feedback.
+
+[![Gemini voice-control console and Pioneer P3-DX moving across the arena](Language/gemini_voice_preview.gif)](Language/gemini_voice_demo.mp4)
+
+```mermaid
+flowchart LR
+    A["Microphone"] --> B["Google speech recognition"]
+    B --> C["Gemini returns two wheel speeds"]
+    C --> D["Parse and apply speeds in CoppeliaSim"]
+    D --> E["Gemini writes an acknowledgement"]
+    E --> F["gTTS and Pygame play the reply"]
+```
+
+[Gemini configuration and setup](Language/README.md)
+
+### Overhead-camera navigation
+
+The main controller sends an overhead vision-sensor frame to Gemini, applies a direction for up to 2.5 seconds, then stops the wheels and captures another frame. The experimental hybrid controller uses OpenCV to locate the red object and the robot, and calls Gemini when those detections are repeatedly missing. The preview above shows a segment of the navigation run with the camera feed and robot motion.
+
+```mermaid
+flowchart LR
+    A["Overhead CoppeliaSim image"] --> B["Choose controller"]
+    B -->|Gemini| C["Classify next direction from the image"]
+    C --> D["Apply timed motion and stop"]
+    B -->|Hybrid| E["Detect red object and robot with OpenCV"]
+    E -->|Both visible| F["Steer by pixel offset or stop near target"]
+    E -->|Repeated detection loss| G["Ask Gemini for a fallback action"]
+    G --> H["Apply fallback wheel command"]
+    D --> A
+    F -->|Continue| A
+    H --> A
+```
+
+[Navigation variants and scene setup](Navigation/README.md)
 
 ## Setup
 

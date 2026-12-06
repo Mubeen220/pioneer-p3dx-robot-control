@@ -29,3 +29,5 @@ Verified source coverage, Python syntax, local documentation links, matching bin
 Renamed portfolio files around their demos and replaced coursework numbers in the reader-facing guides.
 
 Updated the portfolio README to identify the robot, simulator, and control methods up front. Featured the red-target demo and verified the documentation links.
+
+Reviewed contact sheets sampled across all four recordings and checked representative frames from each selected excerpt. Added four looping GIFs and Mermaid procedure diagrams. Full recordings retain their original audio and desktop footage.
