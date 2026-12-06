@@ -33,3 +33,5 @@ Updated the portfolio README to identify the robot, simulator, and control metho
 Reviewed contact sheets sampled across all four recordings and checked representative frames from each selected excerpt. Added four looping GIFs and Mermaid procedure diagrams. Full recordings retain their original audio and desktop footage.
 
 Rechecked preview frames for each controller and documented visible results directly below the GIFs. The navigation excerpt shows movement but does not verify arrival at a target.
+
+Added a red-target quickstart, contribution summary, color-coded controller overview, decision comparison, and concise recording results. Verified the README section and file links.

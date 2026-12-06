@@ -1,6 +1,8 @@
 # Pioneer P3-DX robot control in CoppeliaSim
 
-Four demonstrations show how a simulated Pioneer P3-DX responds to hand gestures, keyword-based speech, flexible voice requests, and an overhead camera. They share the same differential-drive interface in CoppeliaSim, so you can compare how MediaPipe, speech recognition, and Gemini turn different inputs into wheel commands.
+Four Python demos for controlling a simulated Pioneer P3-DX with hand gestures, spoken commands, Gemini voice control, and overhead-camera navigation.
+
+[Quickstart](#try-red-target-navigation) ? [Control methods](#controllers-and-demos) ? [Results](#what-the-recordings-show) ? [Setup](#setup)
 
 [![Pioneer P3-DX moving among red targets in the overhead CoppeliaSim view](Navigation/red_target_navigation_preview.gif)](Navigation/red_target_navigation_demo.mp4)
 
@@ -8,14 +10,50 @@ Four demonstrations show how a simulated Pioneer P3-DX responds to hand gestures
 
 [Full red-target navigation demo](Navigation/red_target_navigation_demo.mp4) ? [CoppeliaSim scene](Navigation/overhead_navigation_scene.ttt)
 
+## Try red-target navigation
+
+1. Follow the [Python setup](#setup) and copy `.env.example` to `Navigation/.env`. Set `GEMINI_API_KEY` in the copy.
+2. Open the [included CoppeliaSim scene](Navigation/overhead_navigation_scene.ttt) and start the simulation.
+3. From the repository root, run:
+
+   ```powershell
+   python Navigation/gemini_target_navigation.py
+   ```
+
+The OpenCV window shows the overhead camera feed. The terminal prints Gemini's direction and the controller applies it to the simulated robot. Press `q` or Escape in the preview to stop and exit.
+
+## What I built
+
+I built four controllers around the same Pioneer P3-DX wheel interface. That makes it possible to compare the input and decision logic while keeping the robot and simulator constant.
+
+```mermaid
+flowchart LR
+    H["Webcam"] --> G["MediaPipe gestures"]
+    M["Microphone"] --> S["Speech recognition"]
+    S --> K["Keyword matching"]
+    S --> V["Gemini voice control"]
+    C["Overhead camera"] --> N["Gemini or OpenCV with Gemini fallback"]
+    G --> J["ZeroMQ Remote API"]
+    K --> J
+    V --> J
+    N --> J
+    J --> P["Pioneer P3-DX wheel joints"]
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef control fill:#ccfbf1,stroke:#0f766e,color:#134e4a
+    classDef simulator fill:#ede9fe,stroke:#7c3aed,color:#2e1065
+    class H,M,C input
+    class G,S,K,V,N control
+    class J,P simulator
+```
+
 ## Controllers and demos
 
-| Control method | What the robot does | Guide | Recording |
+| Control method | How it decides | Guide | Recording |
 | --- | --- | --- | --- |
-| Hand gesture recognition | Drives and turns based on the number of fingers detected by MediaPipe in a webcam feed. | [Webcam gesture control](Gestures/README.md) | [Hand gesture demo](Gestures/hand_gesture_demo.mp4) |
-| Speech recognition | Responds to spoken movement commands through Google speech-to-text and keyword matching. | [Spoken command control](Voice/README.md) | [Voice control demo](Voice/spoken_command_demo.mp4) |
-| Gemini voice control | Interprets natural-language instructions as wheel speeds and responds with synthesized speech. | [Gemini voice control](Language/README.md) | [Gemini voice demo](Language/gemini_voice_demo.mp4) |
-| Vision-based navigation | Approaches a red target in an overhead camera view. Try either Gemini-directed motion or OpenCV detection with Gemini as a fallback. | [Red-target navigation](Navigation/README.md) | [Navigation demo](Navigation/red_target_navigation_demo.mp4) |
+| Hand gesture recognition | Maps a smoothed MediaPipe finger count to a fixed motion. | [Webcam gesture control](Gestures/README.md) | [Hand gesture demo](Gestures/hand_gesture_demo.mp4) |
+| Spoken commands | Matches a recognized keyword and selects a preset wheel-speed pair. | [Spoken command control](Voice/README.md) | [Voice control demo](Voice/spoken_command_demo.mp4) |
+| Gemini voice control | Asks Gemini to turn the full transcript into wheel speeds and generates a spoken acknowledgement. | [Gemini voice control](Language/README.md) | [Gemini voice demo](Language/gemini_voice_demo.mp4) |
+| Overhead-camera navigation | Uses Gemini to choose a direction, or runs the experimental OpenCV controller with Gemini as a fallback. | [Red-target navigation](Navigation/README.md) | [Navigation demo](Navigation/red_target_navigation_demo.mp4) |
 
 ### Webcam hand gestures
 
@@ -93,6 +131,10 @@ flowchart LR
 ```
 
 [Watch the navigation preview again](#pioneer-p3-dx-robot-control-in-coppeliasim) ? [Navigation variants and scene setup](Navigation/README.md)
+
+## What the recordings show
+
+The gesture and voice recordings show the simulated robot turning, moving, and stopping in response to commands. The overhead-camera excerpt shows movement in the arena. Target arrival is unverified. These are qualitative demos. The repository currently has no measurements for latency, command accuracy, or navigation success rate.
 
 ## Setup
 
