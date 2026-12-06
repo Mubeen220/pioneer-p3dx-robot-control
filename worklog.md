@@ -27,3 +27,5 @@ Consolidated six Python files, four recordings, one simulator scene, shared setu
 Verified source coverage, Python syntax, local documentation links, matching binary assets, ignored credential files, and four Git LFS video entries.
 
 Renamed portfolio files around their demos and replaced coursework numbers in the reader-facing guides.
+
+Updated the portfolio README to identify the robot, simulator, and control methods up front. Featured the red-target demo and verified the documentation links.
