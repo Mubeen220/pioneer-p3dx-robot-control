@@ -18,8 +18,8 @@ One simulated robot, four controllers: show it your fingers, say a word, describ
 | --- | --- | --- |
 | [Hand gestures](Gestures/README.md) | MediaPipe counts raised fingers in the webcam image | [Watch, 1:55](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Gestures/hand_gesture_demo.mp4) |
 | [Spoken commands](Voice/README.md) | Speech recognition, then whole-word matching | [Watch, 0:55](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Voice/spoken_command_demo.mp4) |
-| [Gemini voice control](Language/README.md) | Gemini turns a spoken sentence into two wheel speeds | [Watch, 2:31](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Language/gemini_voice_demo.mp4) |
-| [Overhead camera](Navigation/README.md) | OpenCV or Gemini steers toward a red target | [Watch, 2:42](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Navigation/red_target_navigation_demo.mp4) |
+| [Gemini voice control](Language/README.md) | Gemini turns a spoken sentence into two wheel speeds | [Watch, 2:10](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Language/gemini_voice_demo.mp4) |
+| [Overhead camera](Navigation/README.md) | OpenCV or Gemini steers toward a red target | [Watch, 2:30](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Navigation/red_target_navigation_demo.mp4) |
 
 The recordings show the original coursework version. The code has been improved since then, as described below.
 

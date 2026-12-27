@@ -19,4 +19,4 @@ Press `q` or Escape in the camera window to exit.
 
 The recording shows the original Gemini version. Its camera image was mirrored and it often hit the request limit, and it does not show the robot reaching a target.
 
-[Hybrid code](hybrid_target_navigation.py) · [Gemini code](gemini_target_navigation.py) · [Video, 2:42](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Navigation/red_target_navigation_demo.mp4)
+[Hybrid code](hybrid_target_navigation.py) · [Gemini code](gemini_target_navigation.py) · [Video, 2:30](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Navigation/red_target_navigation_demo.mp4)

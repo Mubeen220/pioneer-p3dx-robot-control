@@ -16,4 +16,4 @@ To check your key first, run this. It sends one small request:
 python -m Language.check_gemini_config
 ```
 
-[Code](gemini_voice_control.py) · [Video, 2:31](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Language/gemini_voice_demo.mp4)
+[Code](gemini_voice_control.py) · [Video, 2:10](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Language/gemini_voice_demo.mp4)
