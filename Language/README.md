@@ -1,25 +1,19 @@
 # Gemini voice control
 
-The Gemini voice controller transcribes microphone input with Google speech recognition. Gemini 2.5 Flash interprets the transcript and returns two comma-separated wheel velocities. The script parses those numbers and writes them to the simulator. A second Gemini request generates a spoken acknowledgement, which gTTS synthesizes and Pygame plays.
+![Gemini wheel speeds beside the moving robot](gemini_voice_preview.gif)
 
-## Run the demo
-
-Set `GEMINI_API_KEY` using the root setup instructions. Use a microphone and an audio output device.
+Say a movement in your own words, such as "make a slow circle". Gemini replies with two wheel speeds and a short confirmation, which is read aloud. One request does both, which saves quota.
 
 ```powershell
-python Language/gemini_voice_control.py
+python -m Language.gemini_voice_control
 ```
 
-Try “move forward slowly,” “turn left,” or “stop.” Say “quit,” “exit,” or “shut down” to stop and exit.
+Say "quit", "exit" or "shut down" to finish. Speeds are limited to 5.0. The robot stops if the reply is unusable or a service fails.
 
-The prompt requests speeds within 5.0, and the script applies the parsed velocities directly. A parsing or service error can leave the previous velocity active. The spoken reply is generated independently of whether the simulator accepted the wheel command.
-
-## Check the configuration
+To check your key first, run this. It sends one small request:
 
 ```powershell
-python Language/check_gemini_config.py
+python -m Language.check_gemini_config
 ```
 
-This checks whether an API key was loaded and constructs a client using the `google-genai` SDK. The controller uses `google-generativeai`. The diagnostic makes no API request.
-
-[Controller](gemini_voice_control.py) · [Configuration check](check_gemini_config.py) · [Recording, 2 min 31 sec](gemini_voice_demo.mp4)
+[Code](gemini_voice_control.py) · [Video, 2:31](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Language/gemini_voice_demo.mp4)

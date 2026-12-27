@@ -1,173 +1,103 @@
-# Pioneer P3-DX robot control in CoppeliaSim
+<h1 align="center">Wave, Talk, Navigate</h1>
+<h3 align="center">Four ways to drive a Pioneer P3-DX robot in CoppeliaSim</h3>
 
-Four Python demos for controlling a simulated Pioneer P3-DX with hand gestures, spoken commands, Gemini voice control, and overhead-camera navigation.
+<p align="center">
+  <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776ab">
+  <img alt="CoppeliaSim" src="https://img.shields.io/badge/Simulator-CoppeliaSim-c1121f">
+  <img alt="MediaPipe" src="https://img.shields.io/badge/Vision-MediaPipe%20%2B%20OpenCV-0f766e">
+  <img alt="Gemini" src="https://img.shields.io/badge/LLM-Gemini-7c3aed">
+</p>
 
-[Quickstart](#try-red-target-navigation) ? [Control methods](#controllers-and-demos) ? [Results](#what-the-recordings-show) ? [Setup](#setup)
+<p align="center"><img src="media/four_controllers.gif" width="964" alt="Four recordings: hand gestures, spoken commands, Gemini voice control and overhead camera navigation"></p>
 
-[![Pioneer P3-DX moving among red targets in the overhead CoppeliaSim view](Navigation/red_target_navigation_preview.gif)](Navigation/red_target_navigation_demo.mp4)
+One simulated robot, four controllers: show it your fingers, say a word, describe a movement in your own words, or let it look for a target from above.
 
-**What you can see.** The inset shows the overhead camera feed while the main simulator view shows the Pioneer changing position along the left side of the arena. Multiple red objects remain visible. This excerpt shows motion during navigation, but does not confirm that the robot reached a target.
+## Watch the demos
 
-[Full red-target navigation demo](Navigation/red_target_navigation_demo.mp4) ? [CoppeliaSim scene](Navigation/overhead_navigation_scene.ttt)
+| Controller | How it decides | Video |
+| --- | --- | --- |
+| [Hand gestures](Gestures/README.md) | MediaPipe counts raised fingers in the webcam image | [Watch, 1:55](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Gestures/hand_gesture_demo.mp4) |
+| [Spoken commands](Voice/README.md) | Speech recognition, then whole-word matching | [Watch, 0:55](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Voice/spoken_command_demo.mp4) |
+| [Gemini voice control](Language/README.md) | Gemini turns a spoken sentence into two wheel speeds | [Watch, 2:31](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Language/gemini_voice_demo.mp4) |
+| [Overhead camera](Navigation/README.md) | OpenCV or Gemini steers toward a red target | [Watch, 2:42](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Navigation/red_target_navigation_demo.mp4) |
 
-## Try red-target navigation
+The recordings show the original coursework version. The code has been improved since then, as described below.
 
-1. Follow the [Python setup](#setup) and copy `.env.example` to `Navigation/.env`. Set `GEMINI_API_KEY` in the copy.
-2. Open the [included CoppeliaSim scene](Navigation/overhead_navigation_scene.ttt) and start the simulation.
-3. From the repository root, run:
-
-   ```powershell
-   python Navigation/gemini_target_navigation.py
-   ```
-
-The OpenCV window shows the overhead camera feed. The terminal prints Gemini's direction and the controller applies it to the simulated robot. Press `q` or Escape in the preview to stop and exit.
-
-## What I built
-
-I built four controllers around the same Pioneer P3-DX wheel interface. That makes it possible to compare the input and decision logic while keeping the robot and simulator constant.
+## How it works
 
 ```mermaid
 flowchart LR
-    H["Webcam"] --> G["MediaPipe gestures"]
+    H["Webcam"] --> G["Finger count"]
     M["Microphone"] --> S["Speech recognition"]
-    S --> K["Keyword matching"]
-    S --> V["Gemini voice control"]
-    C["Overhead camera"] --> N["Gemini or OpenCV with Gemini fallback"]
-    G --> J["ZeroMQ Remote API"]
+    S --> K["Word matching"]
+    S --> V["Gemini"]
+    C["Overhead camera"] --> N["OpenCV or Gemini"]
+    G --> J["Shared robot interface"]
     K --> J
     V --> J
     N --> J
-    J --> P["Pioneer P3-DX wheel joints"]
-    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
-    classDef control fill:#ccfbf1,stroke:#0f766e,color:#134e4a
-    classDef simulator fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-    class H,M,C input
-    class G,S,K,V,N control
-    class J,P simulator
+    J --> P["Pioneer P3-DX wheels"]
 ```
 
-## Controllers and demos
+All controllers share one [robot interface](pioneer/robot.py). It limits wheel speeds and stops the robot when a program ends or fails.
 
-| Control method | How it decides | Guide | Recording |
-| --- | --- | --- | --- |
-| Hand gesture recognition | Maps a smoothed MediaPipe finger count to a fixed motion. | [Webcam gesture control](Gestures/README.md) | [Hand gesture demo](Gestures/hand_gesture_demo.mp4) |
-| Spoken commands | Matches a recognized keyword and selects a preset wheel-speed pair. | [Spoken command control](Voice/README.md) | [Voice control demo](Voice/spoken_command_demo.mp4) |
-| Gemini voice control | Asks Gemini to turn the full transcript into wheel speeds and generates a spoken acknowledgement. | [Gemini voice control](Language/README.md) | [Gemini voice demo](Language/gemini_voice_demo.mp4) |
-| Overhead-camera navigation | Uses Gemini to choose a direction, or runs the experimental OpenCV controller with Gemini as a fallback. | [Red-target navigation](Navigation/README.md) | [Navigation demo](Navigation/red_target_navigation_demo.mp4) |
+## Finding a target with only a camera
 
-### Webcam hand gestures
+The overhead camera shows where the robot is, but not which way it faces. The [target seeker](pioneer/seeker.py) drives forward briefly, works out the heading from the movement, then turns toward the nearest red target. Every later move corrects the heading.
 
-MediaPipe tracks one hand in the mirrored webcam image. The controller smooths each finger state over five frames, then converts the finger count into a direction.
+<p align="center"><img src="media/navigation_test.png" width="520" alt="Four simulated paths, each ending at a red target"></p>
 
-[![Webcam hand landmarks and the Pioneer P3-DX moving in the simulator](Gestures/hand_gesture_preview.gif)](Gestures/hand_gesture_demo.mp4)
+In a simple 2D test arena, it reached a target in all 48 test runs, with turning errors of up to 25%. **This version has not yet been run in CoppeliaSim.**
 
-**What you can see.** The webcam overlay changes from ?Turn Right? to ?Stop? when the hand closes. In the maze view, the Pioneer turns and then holds its position near the end of the clip.
+## What changed after the recordings
 
-```mermaid
-flowchart LR
-    A["Webcam frame"] --> B["MediaPipe hand landmarks"]
-    B --> C["Count raised fingers over five frames"]
-    C --> D["Map count to movement"]
-    B -->|No hand detected| E["Stop"]
-    D --> F["Set wheel speeds in CoppeliaSim"]
-    E --> F
-```
+| Problem in the original | Fix |
+| --- | --- |
+| The camera image was mirrored, so left and right were swapped | The image is flipped when it is read |
+| Target and robot size limits did not fit this scene, so OpenCV detected neither | New detection, tested on three frames from the recording |
+| Navigation exceeded the free Gemini limit of 5 requests per minute | Requests are spaced 13 seconds apart by default |
+| Word parts could trigger a movement, such as "ride" in "bride" | Only whole words count, and "stop" always wins |
+| A failed Gemini reply left the robot moving | The robot stops |
 
-[Gesture mapping and setup](Gestures/README.md)
+## Set up
 
-### Spoken commands
-
-Google speech recognition transcribes short microphone clips. A keyword table maps phrases such as ?forward? and ?turn left? to fixed wheel speeds.
-
-[![Speech-recognition terminal beside the robot moving in the maze](Voice/spoken_command_preview.gif)](Voice/spoken_command_demo.mp4)
-
-**What you can see.** The terminal logs ?forward,? ?backward,? and ?stop? while the robot changes position in the maze. Open the full MP4 to hear what was spoken.
-
-```mermaid
-flowchart LR
-    A["Microphone"] --> B["Google speech recognition"]
-    B --> C["Match a command keyword"]
-    C --> D["Select fixed wheel speeds"]
-    D --> E["Set wheel speeds in CoppeliaSim"]
-```
-
-[Supported commands and setup](Voice/README.md)
-
-### Gemini voice control
-
-Gemini interprets the transcript as left and right wheel speeds. A second request generates an acknowledgement, which gTTS turns into speech.
-
-[![Gemini voice-control console and Pioneer P3-DX moving across the arena](Language/gemini_voice_preview.gif)](Language/gemini_voice_demo.mp4)
-
-**What you can see.** The console prints pairs of Gemini-generated wheel speeds while the Pioneer changes heading and moves across the arena. Open the full MP4 for the spoken requests and replies.
-
-```mermaid
-flowchart LR
-    A["Microphone"] --> B["Google speech recognition"]
-    B --> C["Gemini returns two wheel speeds"]
-    C --> D["Parse and apply speeds in CoppeliaSim"]
-    D --> E["Gemini writes an acknowledgement"]
-    E --> F["gTTS and Pygame play the reply"]
-```
-
-[Gemini configuration and setup](Language/README.md)
-
-### Overhead-camera navigation
-
-The main controller sends an overhead vision-sensor frame to Gemini, applies a direction for up to 2.5 seconds, then stops the wheels and captures another frame. The experimental hybrid controller uses OpenCV to locate the red object and the robot, and calls Gemini when those detections are repeatedly missing.
-
-```mermaid
-flowchart LR
-    A["Overhead CoppeliaSim image"] --> B["Choose controller"]
-    B -->|Gemini| C["Classify next direction from the image"]
-    C --> D["Apply timed motion and stop"]
-    B -->|Hybrid| E["Detect red object and robot with OpenCV"]
-    E -->|Both visible| F["Steer by pixel offset or stop near target"]
-    E -->|Repeated detection loss| G["Ask Gemini for a fallback action"]
-    G --> H["Apply fallback wheel command"]
-    D --> A
-    F -->|Continue| A
-    H --> A
-```
-
-[Watch the navigation preview again](#pioneer-p3-dx-robot-control-in-coppeliasim) ? [Navigation variants and scene setup](Navigation/README.md)
-
-## What the recordings show
-
-The gesture and voice recordings show the simulated robot turning, moving, and stopping in response to commands. The overhead-camera excerpt shows movement in the arena. Target arrival is unverified. These are qualitative demos. The repository currently has no measurements for latency, command accuracy, or navigation success rate.
-
-## Setup
-
-Use Python 3.12 and CoppeliaSim with the ZeroMQ Remote API available. Set up a virtual environment outside this folder and install the dependencies inside that environment.
+You need Python 3.12 and [CoppeliaSim](https://www.coppeliarobotics.com/).
 
 ```powershell
-$rasEnvironment = Join-Path $env:LOCALAPPDATA 'PythonEnvironments/pioneer-robotics'
-python -m venv $rasEnvironment
-& "$rasEnvironment/Scripts/python.exe" -m pip install -r requirements.txt
+git clone https://github.com/Mubeen220/pioneer-p3dx-robot-control.git
+cd pioneer-p3dx-robot-control
+python -m venv .venv
+.venv/Scripts/activate
+pip install -r requirements.txt
 ```
 
-The commands in the task guides assume the repository root is the current directory and that `python` resolves to the environment where the dependencies are installed. In PowerShell, activate it with `& "$rasEnvironment/Scripts/Activate.ps1"` or use the full executable path from setup.
+For the Gemini controllers, copy `.env.example` to `.env` and add your `GEMINI_API_KEY`. You can also change the model there.
 
-Start CoppeliaSim, load a scene with a Pioneer P3-DX, and start the simulation before launching a controller. All controllers expect the joint paths `/PioneerP3DX/leftMotor` and `/PioneerP3DX/rightMotor`. For navigation, load the [included CoppeliaSim scene](Navigation/overhead_navigation_scene.ttt). The navigation controllers also look up `/visionSensor`. Run one controller at a time because they write to the same joints.
+Open a scene containing a Pioneer P3-DX, start the simulation, then run **one** controller from the main folder:
 
-Gemini voice control and visual navigation use Gemini 2.5 Flash. Copy `.env.example` into the directory of the task you want to run and set `GEMINI_API_KEY` in the copy, or set it in the shell environment. The voice and text-to-speech services also require internet access. Hand tracking requires a webcam. Both voice demos require a microphone.
-
-The four full recordings are stored with Git LFS. Install Git LFS before cloning, or run `git lfs pull` if a checkout contains only pointer files.
-
-## Project structure
-
-```text
-Pioneer Robotics/
-├── Gestures/
-├── Voice/
-├── Language/
-├── Navigation/
-├── .env.example
-├── .gitattributes
-├── .gitignore
-├── README.md
-├── requirements.txt
-└── worklog.md
+```powershell
+python -m Gestures.webcam_gesture_control
+python -m Voice.spoken_command_control
+python -m Language.gemini_voice_control
+python -m Navigation.hybrid_target_navigation
+python -m Navigation.gemini_target_navigation
 ```
 
-The source was carried over from the coursework. The guides document behavior and limitations observed in the code. Dependency installation, simulator runs, and live service calls have not been validated in this workspace.
+The navigation controllers need the [included scene](Navigation/overhead_navigation_scene.ttt).
+
+## Run the tests
+
+The tests need neither CoppeliaSim nor an API key.
+
+```powershell
+pip install pytest
+pytest
+```
+
+## Limits
+
+- The recordings are qualitative. Latency, accuracy and success rate in CoppeliaSim have not been measured.
+- The navigation recording does not show the robot reaching a target.
+- The updated controllers have not been run with CoppeliaSim, a live webcam, a microphone or the Gemini service.
+
+**Muhammad Mubeen Rubbani** · Robotics coursework, M2 MMVAI, Université d'Évry Paris-Saclay

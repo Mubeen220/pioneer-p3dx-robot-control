@@ -1,26 +1,22 @@
 # Red-target navigation
 
-Visual navigation uses an overhead CoppeliaSim vision sensor to steer the Pioneer P3-DX toward a red target. Open [the included scene](overhead_navigation_scene.ttt) and start the simulation. The expected sensor path is `/visionSensor`. Set `GEMINI_API_KEY` before starting either variant.
+![Overhead camera view beside the moving robot](red_target_navigation_preview.gif)
 
-| Variant | How it steers | How it stops |
+Open the [included scene](overhead_navigation_scene.ttt) and start the simulation first. Both controllers read the camera at `/visionSensor`.
+
+| | Hybrid | Gemini only |
 | --- | --- | --- |
-| [Gemini navigation](gemini_target_navigation.py) | Sends a JPEG from the overhead camera to Gemini 2.5 Flash. Accepts LEFT, RIGHT, FORWARD, or STOP. Turns use opposing wheel speeds of 1.2 and forward uses 2.0 on both wheels. | Each movement lasts 2.5 seconds before the wheels stop. An AI STOP halts the wheels for that decision. Press `q` or Escape to end the loop. |
-| [Hybrid navigation](hybrid_target_navigation.py) | Uses HSV segmentation to find the red target and Hough circles to find the robot. It rotates to search when a detection is missing and calls Gemini after five missed iterations. | Stops when the centers are less than 20 pixels apart. If needed, stop the simulation and interrupt the script from its terminal. |
-
-## Run the main demo
-
-```powershell
-python Navigation/gemini_target_navigation.py
-```
-
-The controller displays the overhead image in OpenCV. Gemini supplies the direction, and the code applies a timed movement. The main version relies on Gemini to judge when to stop and continues polling after STOP.
-
-## Run the experimental variant
+| Steering | OpenCV finds the robot and target, and learns the heading from movement | Gemini picks LEFT, RIGHT, FORWARD or STOP from the image |
+| Gemini key | Optional, used only if detection keeps failing | Required |
+| Stops when | The robot is within about 0.4 m of the target | Gemini replies STOP |
 
 ```powershell
-python Navigation/hybrid_target_navigation.py
+python -m Navigation.hybrid_target_navigation
+python -m Navigation.gemini_target_navigation
 ```
 
-The hybrid controller measures the target angle against the image axis. Its steering calculation has no estimate of the robot's actual heading, which can affect convergence.
+Press `q` or Escape in the camera window to exit.
 
-[Scene](overhead_navigation_scene.ttt) · [Recording, 2 min 42 sec](red_target_navigation_demo.mp4)
+The recording shows the original Gemini version. Its camera image was mirrored and it often hit the request limit, and it does not show the robot reaching a target.
+
+[Hybrid code](hybrid_target_navigation.py) · [Gemini code](gemini_target_navigation.py) · [Video, 2:42](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Navigation/red_target_navigation_demo.mp4)

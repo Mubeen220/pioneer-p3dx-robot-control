@@ -1,22 +1,24 @@
-# Voice control
+# Spoken commands
 
-The voice controller calibrates the microphone for ambient noise, then sends short clips to Google speech recognition with the `en-IN` locale. The controller checks the transcript for keywords and a few common transcription variants. It waits up to five seconds for speech and captures up to three seconds per phrase.
+![Recognized words beside the moving robot](spoken_command_preview.gif)
 
-| Example | Motion | Left wheel | Right wheel |
+Google speech recognition (`en-IN`) turns short clips into text. The controller then looks for whole words.
+
+| Say | Motion | Left wheel | Right wheel |
 | --- | --- | ---: | ---: |
-| Forward, ahead, straight | Forward | 2 | 2 |
-| Back, reverse | Backward | -2 | -2 |
-| Left, turn left | Turn left | -2 | 2 |
-| Right, turn right | Turn right | 2 | -2 |
-| Stop, halt, wait | Stop | 0 | 0 |
-| Exit, quit, close | Stop and exit | 0 | 0 |
+| forward, ahead, straight, front | Forward | 2 | 2 |
+| back, backward, reverse, rear | Backward | -2 | -2 |
+| left | Turn left | -2 | 2 |
+| right | Turn right | 2 | -2 |
+| stop, halt, wait | Stop | 0 | 0 |
+| exit, quit, close, end | Stop and exit | 0 | 0 |
 
-## Run the demo
+Common mishearings such as "write" for "right" also work. "Exit" and "stop" win over any other word.
 
 ```powershell
-python Voice/spoken_command_control.py
+python -m Voice.spoken_command_control
 ```
 
-Speak one command per phrase. The terminal prints the recognized text and selected action. Matching uses substrings in a fixed order. Silence, unrecognized phrases, and recognition errors leave the last wheel command active.
+The robot keeps its last motion during silence or unclear speech, and stops if the speech service fails.
 
-[Controller](spoken_command_control.py) · [Recording, 55 sec](spoken_command_demo.mp4)
+[Code](spoken_command_control.py) · [Video, 0:55](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Voice/spoken_command_demo.mp4)

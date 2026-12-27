@@ -1,14 +1,13 @@
-from dotenv import load_dotenv
-import os
-from google import genai
+"""Send one tiny request to confirm the API key and model work."""
+
+from pioneer.gemini import Gemini
 
 
-load_dotenv()
+def main():
+    gemini = Gemini()
+    print(f"Model: {gemini.model}")
+    print(f"Reply: {gemini.ask('Reply with the single word READY.').strip()}")
 
-API_KEY = os.getenv("GEMINI_API_KEY")
-print("Loaded key:", bool(API_KEY))
 
-if not API_KEY:
-    raise ValueError("No Gemini API key found. Check .env in project folder.")
-
-client = genai.Client(api_key=API_KEY)
+if __name__ == "__main__":
+    main()

@@ -1,21 +1,21 @@
 # Hand-gesture control
 
-The gesture controller uses a webcam to drive a Pioneer P3-DX in CoppeliaSim. OpenCV mirrors and displays the feed. MediaPipe locates one hand and the controller estimates which fingers are raised from landmark coordinates. A five-frame average smooths each finger state.
+![Hand landmarks beside the moving robot](hand_gesture_preview.gif)
+
+MediaPipe finds one hand in the mirrored webcam image. A finger counts as raised when it is up in most of the last five frames.
 
 | Raised fingers | Motion | Left wheel | Right wheel |
 | --- | --- | ---: | ---: |
-| 0 | Stop | 0 | 0 |
+| 0, or no hand | Stop | 0 | 0 |
 | 1 | Forward | 2 | 2 |
 | 2 | Backward | -2 | -2 |
 | 3 | Turn right | 2 | -2 |
-| 4–5 | Turn left | -2 | 2 |
-
-## Run the demo
+| 4 or 5 | Turn left | -2 | 2 |
 
 ```powershell
-python Gestures/webcam_gesture_control.py
+python -m Gestures.webcam_gesture_control
 ```
 
-Show one hand to the webcam. The overlay displays the active command. Losing hand detection sends a stop. Press `q` in the preview to stop and exit. Thumb detection uses a fixed horizontal landmark comparison, so the count can vary with hand orientation.
+Hold your hand upright with the palm facing the camera. Press `q` to exit.
 
-[Controller](webcam_gesture_control.py) · [Recording, 1 min 55 sec](hand_gesture_demo.mp4)
+[Code](webcam_gesture_control.py) · [Video, 1:55](https://cdn.jsdelivr.net/gh/Mubeen220/pioneer-p3dx-robot-control@main/Gestures/hand_gesture_demo.mp4)
